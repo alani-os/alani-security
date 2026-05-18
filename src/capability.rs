@@ -370,11 +370,17 @@ impl<'a> Capability<'a> {
     pub fn authorize(self, operation: Operation) -> SecurityResult<()> {
         self.validate()?;
         let required = operation.required_rights();
-        if self.rights.contains(required) || self.rights.contains(CapabilityRights::ADMIN) {
-            Ok(())
-        } else {
-            Err(SecurityError::AuthorizationDenied)
+        if !self.rights.contains(required) && !self.rights.contains(CapabilityRights::ADMIN) {
+            return Err(SecurityError::AuthorizationDenied);
         }
+        if self.requires_audit
+            && operation.requires_audit()
+            && !self.rights.contains(CapabilityRights::AUDIT)
+            && !self.rights.contains(CapabilityRights::ADMIN)
+        {
+            return Err(SecurityError::AuditRequired);
+        }
+        Ok(())
     }
 
     /// Derives an attenuated child capability.
@@ -394,6 +400,9 @@ impl<'a> Capability<'a> {
         child_subject.validate()?;
         child_rights.validate()?;
         if child_handle == 0 || generation_counter == 0 {
+            return Err(SecurityError::InvalidCapability);
+        }
+        if self.expires_counter != 0 && generation_counter >= self.expires_counter {
             return Err(SecurityError::InvalidCapability);
         }
         if child_rights.bits() == 0 || !self.rights.contains(child_rights) {

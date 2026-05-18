@@ -45,6 +45,8 @@ pub use sandbox::{
 pub const REPOSITORY: &str = "alani-security";
 /// Crate version.
 pub const VERSION: &str = "0.1.0";
+/// Machine-readable security contract schema version.
+pub const SECURITY_SCHEMA_VERSION: &str = "alani.security.v1";
 /// Public module names exposed by this crate.
 pub const MODULES: &[&str] = &["auth", "crypto", "capability", "sandbox"];
 
@@ -465,6 +467,8 @@ pub fn module_names() -> &'static [&'static str] {
 /// Compact root view of the security crate contract.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct SecurityCatalog {
+    /// Public schema version for machine-readable security metadata.
+    pub schema_version: &'static str,
     /// Repository name.
     pub repository: &'static str,
     /// Crate version.
@@ -486,6 +490,7 @@ pub struct SecurityCatalog {
 impl SecurityCatalog {
     /// Current security catalog.
     pub const CURRENT: Self = Self {
+        schema_version: SECURITY_SCHEMA_VERSION,
         repository: REPOSITORY,
         version: VERSION,
         features: SECURITY_KNOWN_FEATURES,
@@ -498,7 +503,8 @@ impl SecurityCatalog {
 
     /// Validates catalog metadata.
     pub const fn validate(self) -> SecurityResult<()> {
-        if self.repository.is_empty()
+        if self.schema_version.is_empty()
+            || self.repository.is_empty()
             || self.version.is_empty()
             || self.auth_schema.is_empty()
             || self.crypto_schema.is_empty()

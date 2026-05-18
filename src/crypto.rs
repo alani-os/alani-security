@@ -232,6 +232,9 @@ impl<'a> KeyHandle<'a> {
         if matches!(self.purpose, KeyPurpose::Fixture) && !policy.allow_fixture {
             return Err(SecurityError::InvalidKey);
         }
+        if !algorithm_allows_purpose(self.algorithm, self.purpose, policy.allow_fixture) {
+            return Err(SecurityError::InvalidKey);
+        }
         validate_redaction(self.data_class, self.redaction)
     }
 }
@@ -338,6 +341,9 @@ impl<'a> CryptoMaterial<'a> {
         }
         if let Some(key) = self.key {
             key.validate(policy)?;
+            if !purpose_allows_operation(key.purpose, self.operation, policy.allow_fixture) {
+                return Err(SecurityError::InvalidKey);
+            }
         } else if !matches!(
             self.operation,
             CryptoOperation::Digest | CryptoOperation::Random
@@ -415,6 +421,45 @@ impl<'a> CryptoDescriptor<'a> {
         self.validate()?;
         material.validate(self.policy)?;
         Ok(material)
+    }
+}
+
+fn algorithm_allows_purpose(
+    algorithm: KeyAlgorithm,
+    purpose: KeyPurpose,
+    allow_fixture: bool,
+) -> bool {
+    if allow_fixture && matches!(algorithm, KeyAlgorithm::Fixture) {
+        return true;
+    }
+    match purpose {
+        KeyPurpose::Signing => matches!(algorithm, KeyAlgorithm::Ed25519),
+        KeyPurpose::Encryption => {
+            matches!(algorithm, KeyAlgorithm::Aes256Gcm | KeyAlgorithm::X25519)
+        }
+        KeyPurpose::Mac => matches!(algorithm, KeyAlgorithm::HmacSha256),
+        KeyPurpose::Attestation => matches!(algorithm, KeyAlgorithm::Ed25519),
+        KeyPurpose::Randomness => false,
+        KeyPurpose::Fixture => false,
+    }
+}
+
+fn purpose_allows_operation(
+    purpose: KeyPurpose,
+    operation: CryptoOperation,
+    allow_fixture: bool,
+) -> bool {
+    if allow_fixture && matches!(purpose, KeyPurpose::Fixture) {
+        return true;
+    }
+    match operation {
+        CryptoOperation::Random | CryptoOperation::Digest => false,
+        CryptoOperation::Mac => matches!(purpose, KeyPurpose::Mac),
+        CryptoOperation::Sign | CryptoOperation::Verify => matches!(purpose, KeyPurpose::Signing),
+        CryptoOperation::Encrypt | CryptoOperation::Decrypt => {
+            matches!(purpose, KeyPurpose::Encryption)
+        }
+        CryptoOperation::Attest => matches!(purpose, KeyPurpose::Attestation),
     }
 }
 

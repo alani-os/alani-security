@@ -104,6 +104,7 @@ impl<'a> SandboxProfile<'a> {
             deny_flags: SANDBOX_DENY_FILESYSTEM
                 | SANDBOX_DENY_NETWORK
                 | SANDBOX_DENY_DEVICE
+                | SANDBOX_DENY_MEMORY
                 | SANDBOX_DENY_AUDIT_LOG
                 | SANDBOX_DENY_PROCESS_CONTROL
                 | SANDBOX_DENY_RAW_SYSCALL,

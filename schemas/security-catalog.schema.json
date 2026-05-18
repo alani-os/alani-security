@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Alani Security Catalog",
+  "description": "Machine-readable schema metadata for alani.security.v1 security contracts.",
+  "x-alani-schema-version": "alani.security.v1",
+  "x-alani-repository": "alani-security",
+  "x-alani-modules": [
+    "auth",
+    "crypto",
+    "capability",
+    "sandbox"
+  ],
+  "x-alani-module-schemas": [
+    "alani.security.auth.v1",
+    "alani.security.crypto.v1",
+    "alani.security.capability.v1",
+    "alani.security.sandbox.v1"
+  ],
+  "x-alani-features": [
+    "auth",
+    "crypto",
+    "capabilities",
+    "sandbox",
+    "attestation",
+    "trace_context",
+    "audit_evidence"
+  ],
+  "x-alani-rights": [
+    "read",
+    "authenticate",
+    "issue_capability",
+    "derive_capability",
+    "revoke_capability",
+    "crypto",
+    "sandbox",
+    "attest",
+    "audit",
+    "admin"
+  ],
+  "x-alani-operations": [
+    "authenticate",
+    "crypto_digest",
+    "crypto_sign",
+    "crypto_encrypt",
+    "crypto_decrypt",
+    "capability_issue",
+    "capability_derive",
+    "capability_revoke",
+    "sandbox_add_rule",
+    "sandbox_evaluate",
+    "attest"
+  ],
+  "x-alani-audited-operations": [
+    "authenticate",
+    "crypto_sign",
+    "crypto_encrypt",
+    "crypto_decrypt",
+    "capability_issue",
+    "capability_derive",
+    "capability_revoke",
+    "sandbox_add_rule",
+    "attest"
+  ],
+  "x-alani-principal-kinds": [
+    "kernel",
+    "runtime",
+    "service",
+    "agent",
+    "operator",
+    "device",
+    "corpus_contributor",
+    "anonymous"
+  ],
+  "x-alani-auth-mechanisms": [
+    "local_operator",
+    "service_token",
+    "hardware_key",
+    "attestation",
+    "fixture"
+  ],
+  "x-alani-auth-factors": [
+    "password",
+    "token",
+    "public_key",
+    "device_attestation",
+    "fixture"
+  ],
+  "x-alani-resource-kinds": [
+    "kernel",
+    "runtime",
+    "process",
+    "memory",
+    "device",
+    "filesystem",
+    "network",
+    "audit_log",
+    "corpus",
+    "model",
+    "release"
+  ],
+  "x-alani-capability-rights": [
+    "read",
+    "write",
+    "execute",
+    "control",
+    "configure",
+    "manage",
+    "issue",
+    "revoke",
+    "audit",
+    "admin"
+  ],
+  "x-alani-crypto-operations": [
+    "random",
+    "digest",
+    "mac",
+    "sign",
+    "verify",
+    "encrypt",
+    "decrypt",
+    "attest"
+  ],
+  "x-alani-key-algorithms": [
+    "ed25519",
+    "x25519",
+    "aes256_gcm",
+    "hmac_sha256",
+    "fixture"
+  ],
+  "x-alani-key-purposes": [
+    "signing",
+    "encryption",
+    "mac",
+    "attestation",
+    "randomness",
+    "fixture"
+  ],
+  "x-alani-sandbox-denies": [
+    "filesystem",
+    "network",
+    "device",
+    "memory",
+    "audit_log",
+    "process_control",
+    "raw_syscall"
+  ],
+  "x-alani-data-classes": [
+    "public",
+    "operational",
+    "sensitive",
+    "secret"
+  ],
+  "x-alani-redaction-states": [
+    "public",
+    "operational",
+    "sensitive_redacted",
+    "secret_redacted",
+    "unredacted_sensitive"
+  ]
+}

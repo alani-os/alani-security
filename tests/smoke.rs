@@ -4,7 +4,7 @@ use alani_security::{
     CapabilityRights, CryptoDescriptor, CryptoMaterial, CryptoOperation, CryptoPolicy, DataClass,
     DigestAlgorithm, KeyAlgorithm, KeyHandle, KeyPurpose, Operation, PrincipalId, PrincipalKind,
     RedactionState, ResourceKind, SandboxDescriptor, SandboxPlan, SandboxProfile, SandboxRule,
-    SecretBytes, SecurityError, SecurityRights, TraceContext, DIGEST_LEN,
+    SecretBytes, SecurityError, SecurityRights, TraceContext, DIGEST_LEN, SECURITY_SCHEMA_VERSION,
 };
 
 fn digest(byte: u8) -> [u8; DIGEST_LEN] {
@@ -27,6 +27,19 @@ fn repository_identity_and_catalog_are_stable() {
         &["auth", "crypto", "capability", "sandbox"]
     );
     assert!(alani_security::security_catalog().validate().is_ok());
+    assert_eq!(SECURITY_SCHEMA_VERSION, "alani.security.v1");
+    assert_eq!(
+        alani_security::security_catalog().schema_version,
+        SECURITY_SCHEMA_VERSION
+    );
+    assert_eq!(
+        alani_security::SecurityCatalog {
+            features: alani_security::SECURITY_KNOWN_FEATURES | (1 << 63),
+            ..alani_security::security_catalog()
+        }
+        .validate(),
+        Err(SecurityError::ReservedBits)
+    );
 }
 
 #[test]
@@ -63,6 +76,16 @@ fn auth_requires_audit_and_rejects_revoked_credentials() {
             credential.revoked(true),
             challenge,
             2,
+            2,
+        ),
+        Err(SecurityError::AuthenticationFailed)
+    );
+    assert_eq!(
+        descriptor.authenticate(
+            SecurityRights::AUTHENTICATE.union(SecurityRights::AUDIT),
+            credential,
+            challenge.with_expiration(2),
+            3,
             2,
         ),
         Err(SecurityError::AuthenticationFailed)
@@ -104,6 +127,18 @@ fn crypto_policy_rejects_fixture_keys_zero_proofs_and_bad_secrets() {
         )
         .is_ok());
 
+    let signing_key = KeyHandle::new("key:signing", KeyAlgorithm::Ed25519, KeyPurpose::Signing)
+        .with_generation(1);
+    let encryption_material =
+        CryptoMaterial::new(CryptoOperation::Encrypt, 16, digest(9)).with_key(signing_key);
+    assert_eq!(
+        descriptor.authorize_material(
+            SecurityRights::CRYPTO.union(SecurityRights::AUDIT),
+            encryption_material,
+        ),
+        Err(SecurityError::InvalidKey)
+    );
+
     let _digest_algorithm = DigestAlgorithm::Sha256;
 }
 
@@ -124,6 +159,21 @@ fn capabilities_enforce_attenuation_registry_rights_and_revocation() {
     assert_eq!(
         root.authorize(Operation::Write),
         Err(SecurityError::AuthorizationDenied)
+    );
+    let write_without_audit = Capability::issue(
+        5,
+        CapabilityGrant::new(
+            "grant:write",
+            operator(),
+            service(),
+            ResourceKind::Device,
+            CapabilityRights::WRITE,
+        ),
+        1,
+    );
+    assert_eq!(
+        write_without_audit.authorize(Operation::Write),
+        Err(SecurityError::AuditRequired)
     );
 
     let child = root
@@ -194,6 +244,7 @@ fn sandbox_defaults_to_deny_and_allows_capability_backed_rules() {
         1,
     );
     let descriptor = SandboxDescriptor::new("agent-sandbox");
+    assert!(SandboxProfile::restricted("default-agent").denies_resource(ResourceKind::Memory));
     let profile = SandboxProfile::restricted("agent").with_deny_flags(0);
     let mut plan = SandboxPlan::<4>::new(descriptor, profile);
 

@@ -1,0 +1,171 @@
+{
+  "schema_version": "alani.security.v1",
+  "repository": "alani-security",
+  "version": "0.1.0",
+  "modules": [
+    "auth",
+    "crypto",
+    "capability",
+    "sandbox"
+  ],
+  "module_schemas": [
+    "alani.security.auth.v1",
+    "alani.security.crypto.v1",
+    "alani.security.capability.v1",
+    "alani.security.sandbox.v1"
+  ],
+  "features": [
+    "auth",
+    "crypto",
+    "capabilities",
+    "sandbox",
+    "attestation",
+    "trace_context",
+    "audit_evidence"
+  ],
+  "operations": [
+    {
+      "operation": "authenticate",
+      "required_rights": ["authenticate", "audit"],
+      "mutates_authority": true,
+      "audit_required": true
+    },
+    {
+      "operation": "crypto_digest",
+      "required_rights": ["crypto"],
+      "mutates_authority": false,
+      "audit_required": false
+    },
+    {
+      "operation": "crypto_sign",
+      "required_rights": ["crypto", "audit"],
+      "mutates_authority": false,
+      "audit_required": true
+    },
+    {
+      "operation": "crypto_encrypt",
+      "required_rights": ["crypto", "audit"],
+      "mutates_authority": false,
+      "audit_required": true
+    },
+    {
+      "operation": "crypto_decrypt",
+      "required_rights": ["crypto", "audit"],
+      "mutates_authority": false,
+      "audit_required": true
+    },
+    {
+      "operation": "capability_issue",
+      "required_rights": ["issue_capability", "audit"],
+      "mutates_authority": true,
+      "audit_required": true
+    },
+    {
+      "operation": "capability_derive",
+      "required_rights": ["derive_capability", "audit"],
+      "mutates_authority": true,
+      "audit_required": true
+    },
+    {
+      "operation": "capability_revoke",
+      "required_rights": ["revoke_capability", "audit"],
+      "mutates_authority": true,
+      "audit_required": true
+    },
+    {
+      "operation": "sandbox_add_rule",
+      "required_rights": ["sandbox", "audit"],
+      "mutates_authority": true,
+      "audit_required": true
+    },
+    {
+      "operation": "sandbox_evaluate",
+      "required_rights": ["sandbox"],
+      "mutates_authority": false,
+      "audit_required": false
+    },
+    {
+      "operation": "attest",
+      "required_rights": ["attest", "audit"],
+      "mutates_authority": false,
+      "audit_required": true
+    }
+  ],
+  "rights": [
+    "read",
+    "authenticate",
+    "issue_capability",
+    "derive_capability",
+    "revoke_capability",
+    "crypto",
+    "sandbox",
+    "attest",
+    "audit",
+    "admin"
+  ],
+  "principal_kinds": [
+    "kernel",
+    "runtime",
+    "service",
+    "agent",
+    "operator",
+    "device",
+    "corpus_contributor",
+    "anonymous"
+  ],
+  "auth_mechanisms": ["local_operator", "service_token", "hardware_key", "attestation", "fixture"],
+  "auth_factors": ["password", "token", "public_key", "device_attestation", "fixture"],
+  "resource_kinds": [
+    "kernel",
+    "runtime",
+    "process",
+    "memory",
+    "device",
+    "filesystem",
+    "network",
+    "audit_log",
+    "corpus",
+    "model",
+    "release"
+  ],
+  "capability_rights": [
+    "read",
+    "write",
+    "execute",
+    "control",
+    "configure",
+    "manage",
+    "issue",
+    "revoke",
+    "audit",
+    "admin"
+  ],
+  "crypto_operations": ["random", "digest", "mac", "sign", "verify", "encrypt", "decrypt", "attest"],
+  "key_algorithms": ["ed25519", "x25519", "aes256_gcm", "hmac_sha256", "fixture"],
+  "key_purposes": ["signing", "encryption", "mac", "attestation", "randomness", "fixture"],
+  "sandbox_denies": [
+    "filesystem",
+    "network",
+    "device",
+    "memory",
+    "audit_log",
+    "process_control",
+    "raw_syscall"
+  ],
+  "data_classes": ["public", "operational", "sensitive", "secret"],
+  "redaction_states": [
+    "public",
+    "operational",
+    "sensitive_redacted",
+    "secret_redacted",
+    "unredacted_sensitive"
+  ],
+  "limits": {
+    "max_auth_label_len": 128,
+    "max_capability_label_len": 128,
+    "max_crypto_label_len": 128,
+    "max_sandbox_label_len": 128,
+    "max_secret_len": 4096,
+    "digest_len": 32
+  }
+}

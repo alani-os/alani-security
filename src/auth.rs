@@ -476,6 +476,9 @@ impl<'a> AuthDescriptor<'a> {
         if credential.mechanism != self.mechanism {
             return Err(SecurityError::AuthenticationFailed);
         }
+        if challenge.expires_counter != 0 && authenticated_counter >= challenge.expires_counter {
+            return Err(SecurityError::AuthenticationFailed);
+        }
         let session = AuthSession::new(
             credential.principal,
             session_id,
